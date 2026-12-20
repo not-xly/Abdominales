@@ -5,8 +5,8 @@ const EXERCISES = [
   { id: "flex", name: "Flexiones", short: "Flexiones", unit: "uds", target: 20 },
   { id: "izq", name: "Pesas brazo izquierdo", short: "Pesas izq.", unit: "series", target: 4 },
   { id: "der", name: "Pesas brazo derecho", short: "Pesas der.", unit: "series", target: 4 },
-  { id: "camina", name: "Caminata", short: "Caminata", unit: "min", target: 30 },
-  { id: "facial", name: "Facial", short: "Facial", unit: "uds", target: 10 },
+  { id: "camina", name: "Caminata", short: "Caminata", unit: "min", target: 60 },
+  { id: "facial", name: "Facial", short: "Facial", unit: "uds", target: 1 },
 ];
 const GOOD_FROM = 75;
 const MAX_DAYS = 120;
