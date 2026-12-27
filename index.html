@@ -30,13 +30,11 @@
 
   <section id="setup" class="setup" aria-label="Configurar periodo" hidden>
     <form id="setupForm">
-      <h2>Días del periodo</h2>
       <div class="dates">
-        <label>Inicio <input type="date" name="start" required></label>
-        <label>Final <input type="date" name="end" required></label>
+        <label>Del <input type="date" name="start" aria-label="Inicio del periodo" required></label>
+        <label>al <input type="date" name="end" aria-label="Final del periodo" required></label>
       </div>
 
-      <h2>Plan de la semana</h2>
       <div id="exerciseOptions" class="plan"></div>
 
       <p id="setupError" class="error" hidden></p>

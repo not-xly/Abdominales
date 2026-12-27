@@ -114,6 +114,8 @@ function showSetup() {
   setupError.hidden = true;
   setupCancel.hidden = !config;
   setupEl.hidden = false;
+  document.body.classList.add("setup-open");
+  window.scrollTo(0, 0);
   trackingEl.hidden = true;
   summaryEl.hidden = true;
   editBtn.hidden = true;
@@ -198,6 +200,7 @@ function showTracking() {
   refreshSummary();
 
   setupEl.hidden = true;
+  document.body.classList.remove("setup-open");
   trackingEl.hidden = false;
   summaryEl.hidden = false;
   editBtn.hidden = false;
