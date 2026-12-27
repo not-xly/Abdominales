@@ -99,56 +99,44 @@ input[type="date"] {
   border-radius: 10px;
 }
 
-.ex-option {
-  display: grid;
-  grid-template-columns: 28px 1fr 64px 52px;
-  align-items: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 6px 10px;
-  margin-bottom: 8px;
+/* Plan semanal: ejercicio y objetivo a la izquierda, siete columnas de días a la derecha. */
+.plan {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
+  padding: 4px 8px 4px 12px;
 }
-.ex-option input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--accent);
-}
-.ex-name { font-size: 15px; }
-.ex-option input[type="number"] { height: 36px; }
-.unit { font-size: 13px; color: var(--muted); }
-
-/* Días de la semana de cada ejercicio: casilla invisible sobre un botón redondo. */
-.weekdays {
-  grid-column: 1 / -1;
+.plan-row {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-}
-.wd { position: relative; display: block; height: 36px; }
-.ex-option .wd input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-.wd span {
-  display: flex;
+  grid-template-columns: minmax(0, 1fr) repeat(7, 24px);
   align-items: center;
-  justify-content: center;
-  height: 100%;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
 }
-.wd input:checked + span { color: #fff; background: var(--accent); border-color: var(--accent); }
+.plan-head { border-top: none; padding: 6px 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.plan-day { text-align: center; }
+.plan-name { display: block; font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+@media (max-width: 350px) { .plan-name { font-size: 13px; } }
+.plan-goal { display: flex; align-items: center; gap: 4px; }
+.plan-goal input[type="number"] {
+  width: 56px;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.plan-goal input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.plan-goal input::placeholder { color: var(--ink); opacity: 1; }
+.unit { font-size: 12px; color: var(--muted); }
+
+/* Casilla invisible sobre su dibujo. */
+.wd input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wd { position: relative; cursor: pointer; height: 44px; display: flex; align-items: center; justify-content: center; }
+.wd span { width: 18px; height: 18px; border: 1.5px solid #cfc7bc; border-radius: 6px; }
+.wd input:checked + span { background: var(--accent); border-color: var(--accent); }
 .wd input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 1px; }
+
 
 .error {
   margin: 8px 0 0;

@@ -87,24 +87,29 @@ function showSetup() {
   const end = config ? config.end : keyOf(addDays(new Date(), 6));
   setupForm.elements.start.value = start;
   setupForm.elements.end.value = end;
-  exerciseOptions.innerHTML = EXERCISES.map((ex) => {
-    const checked = !config || config.chosen.includes(ex.id);
+  exerciseOptions.innerHTML = `
+    <div class="plan-row plan-head" aria-hidden="true">
+      <span>Objetivo diario</span>
+      ${WEEK.map((d) => `<span class="plan-day">${DAY_LETTER[d]}</span>`).join("")}
+    </div>` + EXERCISES.map((ex) => {
+    const chosen = !config || config.chosen.includes(ex.id);
     const target = config?.targets?.[ex.id] ?? ex.target;
-    const weekdays = config?.weekdays?.[ex.id] ?? WEEK;
+    const weekdays = chosen ? config?.weekdays?.[ex.id] ?? WEEK : [];
     return `
-      <div class="ex-option">
-        <input type="checkbox" name="chosen" value="${ex.id}" id="chk-${ex.id}"${checked ? " checked" : ""}>
-        <label for="chk-${ex.id}" class="ex-name">${ex.name}</label>
-        <input type="number" inputmode="numeric" min="1" name="target-${ex.id}" value="" placeholder="${target}" aria-label="Objetivo de ${ex.name}">
-        <span class="unit">${ex.unit}</span>
-        <div class="weekdays" role="group" aria-label="Días de ${ex.name}">
-          ${WEEK.map((d) => `
-          <label class="wd">
-            <input type="checkbox" name="wd-${ex.id}" value="${d}" aria-label="${DAY_NAMES[d]}"${weekdays.includes(d) ? " checked" : ""}>
-            <span aria-hidden="true">${DAY_LETTER[d]}</span>
-          </label>`).join("")}
+    <div class="plan-row" role="group" aria-label="${ex.name}">
+      <div class="plan-ex">
+        <span class="plan-name">${ex.short}</span>
+        <div class="plan-goal">
+          <input type="number" inputmode="numeric" min="1" name="target-${ex.id}" placeholder="${target}" aria-label="Objetivo de ${ex.name}">
+          <span class="unit">${ex.unit}</span>
         </div>
-      </div>`;
+      </div>
+      ${WEEK.map((d) => `
+      <label class="wd">
+        <input type="checkbox" name="wd-${ex.id}" value="${d}" aria-label="${ex.name}, ${DAY_NAMES[d]}"${weekdays.includes(d) ? " checked" : ""}>
+        <span aria-hidden="true"></span>
+      </label>`).join("")}
+    </div>`;
   }).join("");
   setupError.hidden = true;
   setupCancel.hidden = !config;
@@ -147,15 +152,15 @@ function readSetup() {
     const target = parseInt(field.value.trim() === "" ? field.placeholder : field.value, 10);
     const days = [...setupForm.querySelectorAll(`input[name="wd-${ex.id}"]:checked`)].map((el) => Number(el.value));
     const valid = Number.isFinite(target) && target > 0;
-    if (setupForm.querySelector(`input[name="chosen"][value="${ex.id}"]`).checked) {
+    // Sin ningún día marcado, el ejercicio no entra en el periodo.
+    if (days.length) {
       if (!valid) return fail(`Pon un objetivo mayor que 0 para ${ex.name}.`);
-      if (!days.length) return fail(`Elige al menos un día de la semana para ${ex.name}.`);
       chosen.push(ex.id);
     }
     targets[ex.id] = valid ? target : ex.target;
-    weekdays[ex.id] = days.length ? days : WEEK;
+    weekdays[ex.id] = days;
   }
-  if (!chosen.length) return fail("Elige al menos un ejercicio.");
+  if (!chosen.length) return fail("Marca al menos un día en algún ejercicio.");
   return { start: start.value, end: end.value, chosen, targets, weekdays };
 }
 
