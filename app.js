@@ -15,12 +15,16 @@ const CONFIG_KEY = "abdominales-config-v1";
 
 const DAY_NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DAY_SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+// Orden de los botones de la semana, con los números de Date.getDay() (0 = domingo).
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
+const DAY_LETTER = ["D", "L", "M", "X", "J", "V", "S"];
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 // records: { "2026-11-08": { abs: "100", izq: "4", ... } }
-// config: { start, end, chosen: [ids], targets: { id: n } } o null si aún no hay periodo.
+// config: { start, end, chosen: [ids], targets: { id: n }, weekdays: { id: [1, 3, 5] } } o null si aún no hay periodo.
 let records = loadJSON(RECORDS_KEY, {});
 let config = loadJSON(CONFIG_KEY, null);
+// Sin weekdays (configuraciones antiguas), el ejercicio toca todos los días.
 let active = [];
 
 const setupEl = document.getElementById("setup");
@@ -86,12 +90,20 @@ function showSetup() {
   exerciseOptions.innerHTML = EXERCISES.map((ex) => {
     const checked = !config || config.chosen.includes(ex.id);
     const target = config?.targets?.[ex.id] ?? ex.target;
+    const weekdays = config?.weekdays?.[ex.id] ?? WEEK;
     return `
       <div class="ex-option">
         <input type="checkbox" name="chosen" value="${ex.id}" id="chk-${ex.id}"${checked ? " checked" : ""}>
         <label for="chk-${ex.id}" class="ex-name">${ex.name}</label>
         <input type="number" inputmode="numeric" min="1" name="target-${ex.id}" value="" placeholder="${target}" aria-label="Objetivo de ${ex.name}">
         <span class="unit">${ex.unit}</span>
+        <div class="weekdays" role="group" aria-label="Días de ${ex.name}">
+          ${WEEK.map((d) => `
+          <label class="wd">
+            <input type="checkbox" name="wd-${ex.id}" value="${d}" aria-label="${DAY_NAMES[d]}"${weekdays.includes(d) ? " checked" : ""}>
+            <span aria-hidden="true">${DAY_LETTER[d]}</span>
+          </label>`).join("")}
+        </div>
       </div>`;
   }).join("");
   setupError.hidden = true;
@@ -128,25 +140,29 @@ function readSetup() {
 
   const chosen = [];
   const targets = {};
+  const weekdays = {};
   for (const ex of EXERCISES) {
     // Vacío: se conserva el objetivo que se muestra en gris.
     const field = setupForm.elements[`target-${ex.id}`];
     const target = parseInt(field.value.trim() === "" ? field.placeholder : field.value, 10);
+    const days = [...setupForm.querySelectorAll(`input[name="wd-${ex.id}"]:checked`)].map((el) => Number(el.value));
     const valid = Number.isFinite(target) && target > 0;
     if (setupForm.querySelector(`input[name="chosen"][value="${ex.id}"]`).checked) {
       if (!valid) return fail(`Pon un objetivo mayor que 0 para ${ex.name}.`);
+      if (!days.length) return fail(`Elige al menos un día de la semana para ${ex.name}.`);
       chosen.push(ex.id);
     }
     targets[ex.id] = valid ? target : ex.target;
+    weekdays[ex.id] = days.length ? days : WEEK;
   }
   if (!chosen.length) return fail("Elige al menos un ejercicio.");
-  return { start: start.value, end: end.value, chosen, targets };
+  return { start: start.value, end: end.value, chosen, targets, weekdays };
 }
 
 function showTracking() {
   active = EXERCISES
     .filter((ex) => config.chosen.includes(ex.id))
-    .map((ex) => ({ ...ex, target: config.targets[ex.id] }));
+    .map((ex) => ({ ...ex, target: config.targets[ex.id], weekdays: config.weekdays?.[ex.id] ?? WEEK }));
 
   const dates = periodDates();
   const first = dates[0];
@@ -187,13 +203,13 @@ function dayCard(date) {
   const key = keyOf(date);
   const label = `${DAY_NAMES[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}`;
   const isToday = key === keyOf(new Date());
-  const rows = active.map((ex) => `
+  const rows = dueOn(date).map((ex) => `
       <div class="row">
         <span class="name">${ex.short}</span>
         <input type="number" inputmode="numeric" min="0" data-field="${ex.id}" aria-label="${ex.name} ${label}">
         <span class="goal">/ ${ex.target}${ex.unit ? " " + ex.unit : ""}</span>
         <span class="badge" data-pct="${ex.id}">0%</span>
-      </div>`).join("");
+      </div>`).join("") || '<p class="rest">Descanso</p>';
   return `
     <article class="day${isToday ? " today" : ""}" data-key="${key}">
       <header class="day-head">
@@ -205,22 +221,28 @@ function dayCard(date) {
 
 function refreshDay(card) {
   const rec = records[card.dataset.key] || {};
-  for (const ex of active) {
+  for (const ex of dueOn(parseKey(card.dataset.key))) {
     const done = Math.min(toCount(rec[ex.id]), ex.target);
     setBadge(card.querySelector(`[data-pct="${ex.id}"]`), percent(done, ex.target));
   }
 }
 
+// Ejercicios que tocan ese día de la semana.
+function dueOn(date) {
+  return active.filter((ex) => ex.weekdays.includes(date.getDay()));
+}
+
 // Compara lo hecho hasta hoy con el objetivo acumulado hasta hoy, no con el periodo entero.
+// De cada ejercicio solo cuentan los días que toca.
 function refreshSummary() {
   const dates = periodDates();
   const today = keyOf(new Date());
   const elapsed = dates.filter((date) => keyOf(date) <= today).length;
-  const keys = dates.slice(0, elapsed).map(keyOf);
   summaryEl.querySelector(".sum-title").textContent = elapsed === 0
     ? "El periodo aún no ha empezado"
     : `Acumulado hasta ${fmtDay(dates[elapsed - 1])} · día ${elapsed} de ${dates.length}`;
   for (const ex of active) {
+    const keys = dates.slice(0, elapsed).filter((date) => ex.weekdays.includes(date.getDay())).map(keyOf);
     // Total real acumulado (sin capar cada día); el porcentaje sí se capa a 100.
     const total = keys.reduce((sum, key) => {
       const rec = records[key] || {};

@@ -121,6 +121,35 @@ input[type="date"] {
 .ex-option input[type="number"] { height: 36px; }
 .unit { font-size: 13px; color: var(--muted); }
 
+/* Días de la semana de cada ejercicio: casilla invisible sobre un botón redondo. */
+.weekdays {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.wd { position: relative; display: block; height: 36px; }
+.ex-option .wd input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.wd span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.wd input:checked + span { color: #fff; background: var(--accent); border-color: var(--accent); }
+.wd input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 1px; }
+
 .error {
   margin: 8px 0 0;
   color: var(--bad);
@@ -235,3 +264,5 @@ input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
   color: var(--muted);
   padding: 8px 16px calc(env(safe-area-inset-bottom) + 24px);
 }
+
+.rest { margin: 4px 0; font-size: 14px; color: var(--muted); }
