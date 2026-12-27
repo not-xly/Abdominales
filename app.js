@@ -226,9 +226,10 @@ function dayCard(date) {
 
 function refreshDay(card) {
   const rec = records[card.dataset.key] || {};
+  const future = card.dataset.key > keyOf(new Date());
   for (const ex of dueOn(parseKey(card.dataset.key))) {
     const done = Math.min(toCount(rec[ex.id]), ex.target);
-    setBadge(card.querySelector(`[data-pct="${ex.id}"]`), percent(done, ex.target));
+    setBadge(card.querySelector(`[data-pct="${ex.id}"]`), future && !done ? null : percent(done, ex.target));
   }
 }
 
@@ -311,7 +312,7 @@ function percent(done, goal) {
   return Math.min(100, Math.round((done / goal) * 100));
 }
 
-// value null: todavía no hay objetivo acumulado; se muestra neutro.
+// value null: aún no toca (día futuro o periodo sin empezar); se muestra neutro.
 function setBadge(el, value) {
   if (value === null) {
     el.textContent = "–";

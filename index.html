@@ -6,7 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="¡Con ritmo!">
-  <meta name="theme-color" content="#e4572e">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="stylesheet" href="styles.css">
@@ -18,8 +19,8 @@
       <div class="top-row">
         <h1>¡Con ritmo!</h1>
         <div class="top-actions">
-          <button id="editBtn" class="ghost" type="button">Periodo</button>
-          <button id="resetBtn" class="ghost danger" type="button">Resetear</button>
+          <button id="editBtn" class="pill" type="button">Periodo</button>
+          <button id="resetBtn" class="pill danger" type="button">Resetear</button>
         </div>
       </div>
       <p class="sub" id="periodLabel"></p>
@@ -40,7 +41,7 @@
 
       <p id="setupError" class="error" hidden></p>
       <div class="actions">
-        <button type="button" id="setupCancel" class="ghost">Cancelar</button>
+        <button type="button" id="setupCancel">Cancelar</button>
         <button type="submit" class="primary">Guardar</button>
       </div>
     </form>
